@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriBuddy</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f8f3;
+  color: #24352a;
+}
+header {
+  background: #68bd83;
+  color: white;
+  padding: 25px 20px;
+  border-radius: 0 0 28px 28px;
+}
+header h1 { margin: 0; font-size: 28px; }
+header p { margin-bottom: 0; }
+main { padding: 20px; max-width: 600px; margin: auto; }
+.card {
+  background: white;
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 20px;
+  box-shadow: 0 3px 12px #0000000d;
+}
+.mascot { font-size: 65px; text-align: center; }
+h2 { font-size: 19px; }
+.water {
+  font-size: 30px;
+  font-weight: bold;
+  color: #3698d1;
+}
+button {
+  background: #68bd83;
+  color: white;
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 18px;
+  font-size: 15px;
+  font-weight: bold;
+  margin: 5px 0;
+}
+button:active { transform: scale(.96); }
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  margin: 8px 0;
+  font-size: 16px;
+}
+#meals { padding-left: 20px; }
+footer { text-align: center; padding: 25px; color: #888; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌿 NutriBuddy</h1>
+  <p>Pequenos hábitos, grandes mudanças!</p>
+</header>
+
+<main>
+  <section class="card">
+    <div class="mascot">🐻</div>
+    <h2 style="text-align:center">Olá! Eu sou seu NutriBuddy!</h2>
+    <p style="text-align:center">Vamos cuidar da sua alimentação e hidratação?</p>
+  </section>
+
+  <section class="card">
+    <h2>💧 Controle de água</h2>
+    <div class="water"><span id="water">0</span> / 2000 ml</div>
+    <p id="waterMessage">Vamos começar a beber água!</p>
+    <button onclick="addWater()">+ 250 ml</button>
+    <button onclick="resetWater()" style="background:#888">Reiniciar</button>
+  </section>
+
+  <section class="card">
+    <h2>🍎 Minhas refeições</h2>
+    <input id="food" placeholder="O que você comeu?">
+    <button onclick="addMeal()">Adicionar refeição</button>
+    <ul id="meals"></ul>
+  </section>
+
+  <section class="card">
+    <h2>🎯 Minha meta diária</h2>
+    <p>Água: 2 litros</p>
+    <p id="progress">Progresso: 0%</p>
+    <div style="background:#eee;border-radius:20px;height:12px">
+      <div id="bar" style="background:#68bd83;width:0%;height:12px;border-radius:20px"></div>
+    </div>
+  </section>
+</main>
+
+<footer>NutriBuddy © 2026 💚</footer>
+
+<script>
+let water = Number(localStorage.getItem("water")) || 0;
+let meals = JSON.parse(localStorage.getItem("meals") || "[]");
+
+function update() {
+  document.getElementById("water").textContent = water;
+  let percent = Math.min(100, Math.round(water / 2000 * 100));
+  document.getElementById("progress").textContent = "Progresso: " + percent + "%";
+  document.getElementById("bar").style.width = percent + "%";
+  document.getElementById("waterMessage").textContent =
+    percent >= 100 ? "Meta registrada! 🎉" : "Continue cuidando de você! 💚";
+  localStorage.setItem("water", water);
+  renderMeals();
+}
+
+function addWater() {
+  water += 250;
+  update();
+}
+
+function resetWater() {
+  water = 0;
+  update();
+}
+
+function addMeal() {
+  let food = document.getElementById("food").value.trim();
+  if (!food) return;
+  meals.push(food);
+  localStorage.setItem("meals", JSON.stringify(meals));
+  document.getElementById("food").value = "";
+  update();
+}
+
+function renderMeals() {
+  document.getElementById("meals").innerHTML = "";
+  meals.forEach((meal, index) => {
+    let li = document.createElement("li");
+    li.textContent = meal + " ";
+    let remove = document.createElement("button");
+    remove.textContent = "Excluir";
+    remove.style.background = "#d77";
+    remove.onclick = () => {
+      meals.splice(index, 1);
+      localStorage.setItem("meals", JSON.stringify(meals));
+      update();
+    };
+    li.appendChild(remove);
+    document.getElementById("meals").appendChild(li);
+  });
+}
+
+update();
+</script>
+</body>
+</html>
